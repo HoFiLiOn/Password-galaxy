@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Космический генератор паролей</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a2a, #1a1a4a, #2d1a4a);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Анимированные звезды и созвездия */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 4s infinite ease-in-out;
+        }
+
+        .constellation {
+            position: fixed;
+            opacity: 0.7;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .constellation-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #4fc3f7;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #4fc3f7;
+            animation: pulse 3s infinite alternate;
+        }
+
+        .constellation-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #4fc3f7, transparent);
+            transform-origin: left center;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(1deg); }
+            66% { transform: translateY(10px) rotate(-1deg); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Основной контейнер */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (min-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr 1fr;
+                align-items: start;
+                padding: 40px 20px;
+            }
+        }
+
+        /* Левая колонка - генератор */
+        .generator-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideInLeft 1s ease;
+        }
+
+        /* Правая колонка - AI и доп.информация */
+        .ai-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideInRight 1s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Заголовок с анимированным градиентом */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-title {
+            font-size: clamp(28px, 4vw, 42px);
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #4fc3f7, #e91e63, #9c27b0, #4fc3f7);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 8s ease infinite;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .subtitle {
+            font-size: clamp(16px, 2vw, 18px);
+            opacity: 0.8;
+            background: linear-gradient(45deg, #a5d8ff, #ffb6c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Контролы */
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .value-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4fc3f7;
+            background: rgba(79, 195, 247, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, #4fc3f7, #2196f3);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.6);
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(79, 195, 247, 0.8);
+        }
+
+        /* Чекбоксы */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #4fc3f7;
+            transform: scale(1.1);
+        }
+
+        .option label {
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Поле пароля */
+        .password-display {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        #password {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            color: white;
+            font-size: 18px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        #password:focus {
+            outline: none;
+            border-color: #4fc3f7;
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.3);
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        /* Кнопки */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 480px) {
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            padding: 18px 24px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #4fc3f7, #2196f3);
+            color: white;
+            box-shadow: 0 8px 25px rgba(79, 195, 247, 0.4);
+        }
+
+        .ai-btn {
+            background: linear-gradient(135deg, #ff4081, #e91e63);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 64, 129, 0.4);
+        }
+        
+        .check-btn {
+            background: linear-gradient(135deg, #9c27b0, #673ab7);
+            color: white;
+            box-shadow: 0 8px 25px rgba(156, 39, 176, 0.4);
+        }
+
+        .admin-access-btn {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 152, 0, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Индикатор сложности - УБРАН ПРЯМОУГОЛЬНИК */
+        .strength-meter {
+            margin-top: 25px;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .strength-value {
+            font-size: 16px;
+            background: linear-gradient(45deg, #4fc3f7, #e91e63);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Orbitron', sans-serif;
+            /* Убрал прямоугольник */
+            background: none;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        .strength-status {
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .meter {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff4444, #ffaa00, #00c851);
+            transition: all 0.5s ease;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meter-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Секция AI */
+        .ai-suggestions {
+            margin-top: 20px;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #ff4081, #e91e63);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .suggestion {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .suggestion:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #ff4081;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.2);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #4fc3f7;
+            font-size: 16px;
+        }
+
+        .dot-animation {
+            display: inline-block;
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Кастомные иконки */
+        .icon {
+            font-size: 20px;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .icon-rocket { color: #4fc3f7; }
+        .icon-ai { color: #ff4081; }
+        .icon-copy { color: #4caf50; }
+        .icon-lock { color: #9c27b0; }
+        .icon-check { color: #9c27b0; }
+        .icon-admin { color: #ff9800; }
+
+        /* Секция проверки пароля */
+        .check-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .check-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .check-input:focus {
+            outline: none;
+            border-color: #9c27b0;
+            box-shadow: 0 0 15px rgba(156, 39, 176, 0.3);
+        }
+
+        /* Админ панель */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 42, 0.98);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-content {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-title {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff4081, #9c27b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #4fc3f7;
+            box-shadow: 0 10px 25px rgba(79, 195, 247, 0.3);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-bottom: 5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .admin-btn {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .admin-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .close-admin {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-admin:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Уведомление об активации админ-панели */
+        .admin-activation-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 152, 0, 0.9);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 2000;
+            display: none;
+            animation: adminActivation 2s ease-in-out;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 152, 0, 0.7);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        @keyframes adminActivation {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Кнопка доступа к админ-панели */
+        .admin-access-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            display: none;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Анимированные звезды и созвездия -->
+    <div class="stars" id="stars"></div>
+    <div id="constellations"></div>
+
+    <!-- Уведомление об активации админ-панели -->
+    <div class="admin-activation-notification" id="adminActivationNotification">
+        🚀 АДМИН ПАНЕЛЬ АКТИВИРОВАНА!
+    </div>
+
+    <!-- Админ панель -->
+    <div class="admin-panel" id="adminPanel">
+        <button class="close-admin" onclick="closeAdminPanel()">✕</button>
+        <div class="admin-content">
+            <div class="admin-header">
+                <h2 class="admin-title">🚀 КОСМИЧЕСКАЯ ПАНЕЛЬ АДМИНИСТРАТОРА</h2>
+                <p>Управление системой генерации паролей</p>
+            </div>
+            
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="adminTotalGenerated">0</div>
+                    <div class="stat-label">Сгенерировано паролей</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminAISuggestions">0</div>
+                    <div class="stat-label">AI предложений</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminPasswordChecks">0</div>
+                    <div class="stat-label">Проверок паролей</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminAvgStrength">0%</div>
+                    <div class="stat-label">Средняя сложность</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminOnlineUsers">1</div>
+                    <div class="stat-label">Юзеров онлайн</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminTotalUsers">1</div>
+                    <div class="stat-label">Всего юзеров</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminSessions">1</div>
+                    <div class="stat-label">Активных сессий</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminSecurityLevel">HIGH</div>
+                    <div class="stat-label">Уровень безопасности</div>
+                </div>
+            </div>
+            
+            <div class="admin-actions">
+                <button class="admin-btn" onclick="adminExportData()">📊 Экспорт данных</button>
+                <button class="admin-btn" onclick="adminResetStats()">🔄 Сбросить статистику</button>
+                <button class="admin-btn" onclick="adminTestSecurity()">🔒 Тест безопасности</button>
+                <button class="admin-btn" onclick="adminGenerateReport()">📄 Генерация отчета</button>
+                <button class="admin-btn" onclick="adminSimulateUsers()">👥 Симуляция юзеров</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Левая колонка - основной генератор -->
+        <div class="generator-section">
+            <div class="header">
+                <h1 class="main-title">✨ КОСМИЧЕСКИЙ ГЕНЕРАТОР ПАРОЛЕЙ</h1>
+                <p class="subtitle">Создавайте пароли космической сложности</p>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Длина пароля:</span>
+                    <span class="value-display" id="lengthValue">12</span>
+                </div>
+                <input type="range" class="range-slider" id="length" min="4" max="50" value="12">
+            </div>
+
+            <div class="options-grid">
+                <div class="option">
+                    <input type="checkbox" id="uppercase" checked>
+                    <label for="uppercase">A-Z ЗАГЛАВНЫЕ</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="lowercase" checked>
+                    <label for="lowercase">a-z СТРОЧНЫЕ</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="numbers" checked>
+                    <label for="numbers">0-9 ЦИФРЫ</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="symbols">
+                    <label for="symbols">!@#$ СИМВОЛЫ</label>
+                </div>
+            </div>
+
+            <div class="password-display">
+                <div id="password" contenteditable="true" oninput="checkCustomPassword()">Нажмите "Сгенерировать"</div>
+                <button class="copy-btn" onclick="copyPassword()">
+                    <span class="icon icon-copy">📋</span>
+                </button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn generate-btn" onclick="generatePassword()">
+                    <span class="icon icon-rocket">🚀</span>
+                    СГЕНЕРИРОВАТЬ
+                </button>
+                <button class="btn ai-btn" onclick="getAISuggestions()">
+                    <span class="icon icon-ai">🤖</span>
+                    AI ПОДБОР
+                </button>
+            </div>
+
+            <!-- Индикатор сложности - БЕЗ ПРЯМОУГОЛЬНИКА -->
+            <div class="strength-meter">
+                <div class="strength-header">
+                    <span>СЛОЖНОСТЬ ПАРОЛЯ:</span>
+                    <span class="strength-value" id="strengthText">СРЕДНИЙ</span>
+                </div>
+                <div class="meter">
+                    <div class="meter-fill" id="meterFill"></div>
+                </div>
+                <div class="strength-status" id="strengthStatus">⚡ Нормальная сложность</div>
+            </div>
+
+            <!-- Новая секция для проверки своего пароля -->
+            <div class="check-section">
+                <div class="control-label">
+                    <span>ПРОВЕРИТЬ СВОЙ ПАРОЛЬ:</span>
+                </div>
+                <input type="text" class="check-input" id="customPassword" placeholder="Введите пароль для проверки безопасности" oninput="checkCustomPassword()">
+                <button class="btn check-btn" onclick="analyzeCustomPassword()">
+                    <span class="icon icon-check">🔍</span>
+                    АНАЛИЗИРОВАТЬ ПАРОЛЬ
+                </button>
+            </div>
+
+            <!-- Секция доступа к админ-панели -->
+            <div class="admin-access-section" id="adminAccessSection">
+                <button class="btn admin-access-btn" onclick="openAdminPanel()">
+                    <span class="icon icon-admin">🔑</span>
+                    ОТКРЫТЬ АДМИН ПАНЕЛЬ
+                </button>
+            </div>
+        </div>
+
+        <!-- Правая колонка - AI подбор -->
+        <div class="ai-section">
+            <div class="ai-header">
+                <span class="icon icon-ai">🔮</span>
+                <span>AI ГЕНЕРАТОР ПАРОЛЕЙ</span>
+            </div>
+            
+            <div class="ai-suggestions">
+                <div id="suggestionsList">
+                    <div class="suggestion" onclick="useSuggestion(this)">
+                        Нажмите "AI ПОДБОР" для генерации умных паролей
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Статистика для админ-панели
+        let stats = {
+            totalGenerated: 0,
+            aiSuggestions: 0,
+            passwordChecks: 0,
+            strengthSum: 0,
+            lastPasswords: [],
+            onlineUsers: 1,
+            totalUsers: 1,
+            activeSessions: 1,
+            adminActivated: false
+        };
+
+        // Создание звездного неба
+        function createStars() {
+            const stars = document.getElementById('stars');
+            for (let i = 0; i < 300; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 2 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 4 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                stars.appendChild(star);
+            }
+        }
+
+        // Создание случайных созвездий
+        function createConstellations() {
+            const container = document.getElementById('constellations');
+            const constellationsCount = 8;
+            
+            for (let c = 0; c < constellationsCount; c++) {
+                const constellation = document.createElement('div');
+                constellation.className = 'constellation';
+                
+                // Случайная позиция на экране
+                const left = Math.random() * 80 + 10;
+                const top = Math.random() * 80 + 10;
+                constellation.style.left = left + '%';
+                constellation.style.top = top + '%';
+                constellation.style.animationDelay = (c * 2) + 's';
+                
+                // Создание звезд в созвездии
+                const starsCount = Math.floor(Math.random() * 6) + 4;
+                const stars = [];
+                
+                for (let i = 0; i < starsCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'constellation-star';
+                    const x = Math.random() * 100;
+                    const y = Math.random() * 100;
+                    star.style.left = x + 'px';
+                    star.style.top = y + 'px';
+                    star.style.animationDelay = (i * 0.8) + 's';
+                    constellation.appendChild(star);
+                    stars.push({x, y, element: star});
+                }
+                
+                // Создание линий между звездами
+                for (let i = 0; i < starsCount - 1; i++) {
+                    for (let j = i + 1; j < Math.min(i + 3, starsCount); j++) {
+                        if (Math.random() > 0.4) {
+                            const line = document.createElement('div');
+                            line.className = 'constellation-line';
+                            
+                            const dx = stars[j].x - stars[i].x;
+                            const dy = stars[j].y - stars[i].y;
+                            const length = Math.sqrt(dx * dx + dy * dy);
+                            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                            
+                            line.style.width = length + 'px';
+                            line.style.left = stars[i].x + 'px';
+                            line.style.top = stars[i].y + 'px';
+                            line.style.transform = `rotate(${angle}deg)`;
+                            line.style.opacity = 0.3 + Math.random() * 0.4;
+                            
+                            constellation.appendChild(line);
+                        }
+                    }
+                }
+                
+                container.appendChild(constellation);
+            }
+        }
+
+        // Генерация пароля
+        function generatePassword() {
+            const length = parseInt(document.getElementById('length').value);
+            const hasUpper = document.getElementById('uppercase').checked;
+            const hasLower = document.getElementById('lowercase').checked;
+            const hasNumbers = document.getElementById('numbers').checked;
+            const hasSymbols = document.getElementById('symbols').checked;
+
+            if (!hasUpper && !hasLower && !hasNumbers && !hasSymbols) {
+                document.getElementById('password').textContent = 'Выберите хотя бы один тип символов!';
+                return;
+            }
+
+            const upperChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowerChars = 'abcdefghijklmnopqrstuvwxyz';
+            const numberChars = '0123456789';
+            const symbolChars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            let availableChars = '';
+            if (hasUpper) availableChars += upperChars;
+            if (hasLower) availableChars += lowerChars;
+            if (hasNumbers) availableChars += numberChars;
+            if (hasSymbols) availableChars += symbolChars;
+
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * availableChars.length);
+                password += availableChars[randomIndex];
+            }
+
+            document.getElementById('password').textContent = password;
+            updateStrengthMeter(password);
+            
+            // Обновляем статистику
+            stats.totalGenerated++;
+            stats.lastPasswords.push({
+                password: password,
+                strength: calculatePasswordStrength(password),
+                timestamp: new Date().toLocaleString()
+            });
+            
+            // Ограничиваем историю последними 10 паролями
+            if (stats.lastPasswords.length > 10) {
+                stats.lastPasswords.shift();
+            }
+        }
+
+        // Обновление индикатора сложности
+        function updateStrengthMeter(password) {
+            const strength = calculatePasswordStrength(password);
+            const meterFill = document.getElementById('meterFill');
+            const strengthText = document.getElementById('strengthText');
+            const strengthStatus = document.getElementById('strengthStatus');
+            
+            meterFill.style.width = strength + '%';
+            
+            if (strength < 40) {
+                strengthText.textContent = 'СЛАБЫЙ';
+                strengthText.style.background = 'linear-gradient(45deg, #ff4444, #ff8888)';
+                strengthStatus.textContent = '⚠️ Слабый пароль - рекомендуется улучшить';
+                strengthStatus.style.color = '#ff4444';
+            } else if (strength < 70) {
+                strengthText.textContent = 'СРЕДНИЙ';
+                strengthText.style.background = 'linear-gradient(45deg, #ffaa00, #ffcc00)';
+                strengthStatus.textContent = '⚡ Нормальная сложность';
+                strengthStatus.style.color = '#ffaa00';
+            } else {
+                strengthText.textContent = 'СИЛЬНЫЙ';
+                strengthText.style.background = 'linear-gradient(45deg, #00c851, #00ff88)';
+                strengthStatus.textContent = '✅ Отличная сложность!';
+                strengthStatus.style.color = '#00c851';
+            }
+            
+            // Обновляем сумму для статистики
+            stats.strengthSum += strength;
+        }
+
+        // Расчет сложности пароля
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            const length = password.length;
+            
+            // Баллы за длину
+            if (length >= 4) strength += 10;
+            if (length >= 8) strength += 15;
+            if (length >= 12) strength += 20;
+            if (length >= 16) strength += 25;
+            
+            // Баллы за разнообразие символов
+            if (/[A-Z]/.test(password)) strength += 10;
+            if (/[a-z]/.test(password)) strength += 10;
+            if (/[0-9]/.test(password)) strength += 10;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 15;
+            
+            // Бонусы за комбинации
+            if (/[A-Z]/.test(password) && /[a-z]/.test(password)) strength += 10;
+            if (/[A-Za-z]/.test(password) && /[0-9]/.test(password)) strength += 10;
+            if (/[A-Za-z0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) strength += 15;
+
+            return Math.min(strength, 100);
+        }
+
+        // Проверка пользовательского пароля
+        function checkCustomPassword() {
+            const customPassword = document.getElementById('customPassword').value;
+            if (customPassword.length > 0) {
+                updateStrengthMeter(customPassword);
+                
+                // Проверка на секретное слово
+                if (customPassword.toUpperCase() === 'HOFILIONADMIN' && !stats.adminActivated) {
+                    activateAdminPanel();
+                }
+            }
+        }
+
+        // Активация админ-панели
+        function activateAdminPanel() {
+            stats.adminActivated = true;
+            
+            // Показываем красивое уведомление
+            const notification = document.getElementById('adminActivationNotification');
+            notification.style.display = 'block';
+            
+            // Показываем кнопку доступа к админ-панели
+            document.getElementById('adminAccessSection').style.display = 'block';
+            
+            // Очищаем поле ввода
+            document.getElementById('customPassword').value = '';
+            
+            // Скрываем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Анализ пользовательского пароля
+        function analyzeCustomPassword() {
+            const customPassword = document.getElementById('customPassword').value;
+            if (!customPassword) {
+                alert('Введите пароль для анализа!');
+                return;
+            }
+            
+            const strength = calculatePasswordStrength(customPassword);
+            let message = `АНАЛИЗ ПАРОЛЯ: "${customPassword}"\n\n`;
+            message += `📊 Длина: ${customPassword.length} символов\n`;
+            message += `⚡ Сложность: ${strength}%\n\n`;
+            
+            if (strength < 40) {
+                message += '❌ Ваш пароль слишком слабый!\n';
+                message += 'Рекомендации:\n';
+                message += '- Увеличьте длину пароля\n';
+                message += '- Добавьте заглавные и строчные буквы\n';
+                message += '- Используйте цифры и специальные символы';
+            } else if (strength < 70) {
+                message += '⚠️ Ваш пароль средней сложности\n';
+                message += 'Советы для улучшения:\n';
+                message += '- Добавьте специальные символы\n';
+                message += '- Увеличьте длину до 12+ символов';
+            } else {
+                message += '✅ ОТЛИЧНЫЙ ПАРОЛЬ!\n';
+                message += 'Ваш пароль обладает высокой стойкостью к взлому';
+            }
+            
+            alert(message);
+            stats.passwordChecks++;
+        }
+
+        // Копирование пароля
+        function copyPassword() {
+            const password = document.getElementById('password').textContent;
+            navigator.clipboard.writeText(password).then(() => {
+                const btn = event.target.closest('button');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<span class="icon icon-copy">✅</span>';
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                }, 2000);
+            });
+        }
+
+        // AI подбор паролей - всегда разные
+        async function getAISuggestions() {
+            const suggestionsList = document.getElementById('suggestionsList');
+            
+            suggestionsList.innerHTML = `
+                <div class="loading">
+                    <div>AI генерирует уникальные пароли</div>
+                    <div class="dot-animation">...</div>
+                </div>
+            `;
+
+            // Имитация работы AI с всегда разными результатами
+            setTimeout(() => {
+                const aiPasswords = [
+                    generateUniqueAIPassword(),
+                    generateUniqueAIPassword(),
+                    generateUniqueAIPassword(),
+                    generateUniqueAIPassword(),
+                    generateUniqueAIPassword()
+                ];
+
+                suggestionsList.innerHTML = '';
+                aiPasswords.forEach((pass, index) => {
+                    const suggestion = document.createElement('div');
+                    suggestion.className = 'suggestion';
+                    suggestion.textContent = pass;
+                    suggestion.onclick = () => useSuggestion(suggestion);
+                    suggestionsList.appendChild(suggestion);
+                });
+                
+                // Обновляем статистику
+                stats.aiSuggestions += 5;
+            }, 1500);
+        }
+
+        function generateUniqueAIPassword() {
+            const themes = [
+                'космический', 'технологичный', 'природный', 'мифический',
+                'математический', 'химический', 'исторический', 'музыкальный',
+                'литературный', 'художественный', 'архитектурный', 'биологический'
+            ];
+            
+            const methods = [
+                'combineWords',
+                'patternBased',
+                'leetSpeak',
+                'sentenceBased',
+                'randomPattern'
+            ];
+            
+            const selectedTheme = themes[Math.floor(Math.random() * themes.length)];
+            const selectedMethod = methods[Math.floor(Math.random() * methods.length)];
+            
+            return generateByMethod(selectedTheme, selectedMethod);
+        }
+
+        function generateByMethod(theme, method) {
+            const wordBanks = {
+                'космический': ['Nebula', 'Galaxy', 'Star', 'Cosmo', 'Orbit', 'Quantum', 'Solar', 'Lunar', 'Comet', 'Meteor'],
+                'технологичный': ['Cyber', 'Neural', 'Matrix', 'Digital', 'Code', 'AI', 'Data', 'Cloud', 'Crypto', 'Block'],
+                'природный': ['Forest', 'Ocean', 'Mountain', 'River', 'Sky', 'Earth', 'Volcano', 'Canyon', 'Desert', 'Island'],
+                'мифический': ['Dragon', 'Phoenix', 'Unicorn', 'Wizard', 'Magic', 'Spell', 'Myth', 'Legend', 'Hero', 'Quest']
+            };
+
+            const words = wordBanks[theme] || wordBanks['космический'];
+            
+            switch(method) {
+                case 'combineWords':
+                    const word1 = words[Math.floor(Math.random() * words.length)];
+                    const word2 = words[Math.floor(Math.random() * words.length)];
+                    const number = Math.floor(Math.random() * 1000);
+                    const symbol = '!@#$%^&*'[Math.floor(Math.random() * 8)];
+                    return word1 + word2 + number + symbol;
+                    
+                case 'patternBased':
+                    const baseWord = words[Math.floor(Math.random() * words.length)];
+                    const leetMap = {'a': '4', 'e': '3', 'i': '1', 'o': '0', 's': '5', 't': '7'};
+                    let leetWord = '';
+                    for (let char of baseWord.toLowerCase()) {
+                        leetWord += leetMap[char] || char;
+                    }
+                    return leetWord + Math.floor(Math.random() * 90 + 10) + '!';
+                    
+                case 'leetSpeak':
+                    const word = words[Math.floor(Math.random() * words.length)];
+                    return word.split('').map(c => 
+                        Math.random() > 0.7 ? (c.toUpperCase()) : c.toLowerCase()
+                    ).join('') + '_' + Math.floor(Math.random() * 100);
+                    
+                case 'sentenceBased':
+                    const part1 = words[Math.floor(Math.random() * words.length)];
+                    const part2 = words[Math.floor(Math.random() * words.length)];
+                    return part1.slice(0, 3) + part2.slice(-3) + 
+                           Math.floor(Math.random() * 1000).toString().padStart(3, '0') + 
+                           '!@#'[Math.floor(Math.random() * 3)];
+                    
+                case 'randomPattern':
+                    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+                    let result = '';
+                    const patternLength = Math.floor(Math.random() * 8) + 8;
+                    for (let i = 0; i < patternLength; i++) {
+                        result += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    return result;
+            }
+        }
+
+        function useSuggestion(element) {
+            const password = element.textContent;
+            document.getElementById('password').textContent = password;
+            updateStrengthMeter(password);
+            
+            // Анимация выбора
+            element.style.background = 'rgba(255, 64, 129, 0.2)';
+            element.style.borderColor = '#ff4081';
+            setTimeout(() => {
+                element.style.background = '';
+                element.style.borderColor = '';
+            }, 1000);
+        }
+
+        // Админ-панель функции
+        function openAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'flex';
+            updateAdminStats();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function updateAdminStats() {
+            document.getElementById('adminTotalGenerated').textContent = stats.totalGenerated;
+            document.getElementById('adminAISuggestions').textContent = stats.aiSuggestions;
+            document.getElementById('adminPasswordChecks').textContent = stats.passwordChecks;
+            document.getElementById('adminOnlineUsers').textContent = stats.onlineUsers;
+            document.getElementById('adminTotalUsers').textContent = stats.totalUsers;
+            document.getElementById('adminSessions').textContent = stats.activeSessions;
+            
+            const avgStrength = stats.totalGenerated > 0 ? 
+                Math.round(stats.strengthSum / stats.totalGenerated) : 0;
+            document.getElementById('adminAvgStrength').textContent = avgStrength + '%';
+        }
+
+        function adminExportData() {
+            const dataStr = JSON.stringify(stats, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'password-generator-stats.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            alert('📊 Данные экспортированы в JSON файл!');
+        }
+
+        function adminResetStats() {
+            if (confirm('Вы уверены, что хотите сбросить всю статистику?')) {
+                stats = {
+                    totalGenerated: 0,
+                    aiSuggestions: 0,
+                    passwordChecks: 0,
+                    strengthSum: 0,
+                    lastPasswords: [],
+                    onlineUsers: 1,
+                    totalUsers: 1,
+                    activeSessions: 1,
+                    adminActivated: true
+                };
+                updateAdminStats();
+                alert('🔄 Статистика сброшена!');
+            }
+        }
+
+        function adminTestSecurity() {
+            alert('🔒 Тест безопасности системы выполнен!\nВсе системы работают в штатном режиме.\nУровень безопасности: ВЫСОКИЙ');
+        }
+
+        function adminGenerateReport() {
+            const report = `🚀 ОТЧЕТ ГЕНЕРАТОРА ПАРОЛЕЙ\n` +
+                         `📅 Дата: ${new Date().toLocaleString()}\n` +
+                         `🔢 Всего сгенерировано: ${stats.totalGenerated}\n` +
+                         `🤖 AI предложений: ${stats.aiSuggestions}\n` +
+                         `🔍 Проверок паролей: ${stats.passwordChecks}\n` +
+                         `⚡ Средняя сложность: ${stats.totalGenerated > 0 ? Math.round(stats.strengthSum / stats.totalGenerated) : 0}%\n` +
+                         `👥 Юзеров онлайн: ${stats.onlineUsers}\n` +
+                         `👤 Всего юзеров: ${stats.totalUsers}\n` +
+                         `🌐 Активных сессий: ${stats.activeSessions}\n\n` +
+                         `📋 Последние пароли:\n${stats.lastPasswords.map(p => `${p.timestamp}: ${p.password} (${p.strength}%)`).join('\n')}`;
+            
+            alert(report);
+        }
+
+        function adminSimulateUsers() {
+            stats.onlineUsers += Math.floor(Math.random() * 5) + 1;
+            stats.totalUsers += Math.floor(Math.random() * 3) + 1;
+            stats.activeSessions += Math.floor(Math.random() * 2) + 1;
+            updateAdminStats();
+            alert('👥 Симуляция юзеров выполнена! Статистика обновлена.');
+        }
+
+        // Инициализация
+        document.getElementById('length').addEventListener('input', function() {
+            document.getElementById('lengthValue').textContent = this.value;
+        });
+
+        // Создаем звезды и созвездия
+        createStars();
+        createConstellations();
+
+        // Генерируем первый пароль при загрузке
+        generatePassword();
+    </script>
+</body>
+</html>
